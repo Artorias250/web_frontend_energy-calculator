@@ -1,0 +1,43 @@
+@startuml
+skinparam shadowing false
+node "Телефон" as phone {
+  component "Браузер / установленная PWA" as phone_c0
+  component "React, Router, Redux" as phone_c1
+  component "Service worker + кеш" as phone_c2
+}
+node "GitHub Pages" as pages {
+  component "HTTPS-хостинг статических файлов" as pages_c0
+  component "index.html, JS/CSS, manifest, mock, фото/видео" as pages_c1
+}
+node "Браузер ноутбука" as pc {
+  component "React SPA / DevTools" as pc_c0
+}
+node "Ноутбук / Windows + WSL2" as laptop {
+  node "Node.js HTTPS-шлюз :8443" as gateway {
+    component "Статика frontend/dist" as gateway_c0
+    component "TLS + reverse proxy /api, /s3" as gateway_c1
+  }
+  node "NestJS :3000" as nest {
+    component "REST API приборов и пользователей" as nest_c0
+    component "TypeORM, cookie, Redis-сессии" as nest_c1
+  }
+  node "Redis :6379" as redis {
+    component "session:<cookie> → userId + TTL" as redis_c0
+  }
+  node "PostgreSQL :5432" as postgres {
+    component "appliances, users, likes" as postgres_c0
+  }
+  node "MinIO :9000" as minio {
+    component "Бакет appliances" as minio_c0
+    component "Изображения и короткие видео" as minio_c1
+  }
+}
+phone --> pages : HTTPS :443
+phone --> gateway : HTTPS / LAN IP :8443
+pc --> gateway : HTTPS :8443
+gateway --> nest : HTTP /api :3000
+gateway --> minio : HTTP /s3 → S3 :9000
+nest --> redis : Redis TCP :6379
+nest --> postgres : PostgreSQL TCP :5432
+nest --> minio : HTTP / S3 SDK :9000
+@enduml
