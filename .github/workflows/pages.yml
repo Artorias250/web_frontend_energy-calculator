@@ -1,7 +1,7 @@
 name: Deploy appliances PWA to GitHub Pages
 on:
   push:
-    branches: [main, master]
+    branches: [adaptivity]
     paths:
       - 'energy-calculator-adaptivity/frontend/**'
       - '.github/workflows/pages.yml'
